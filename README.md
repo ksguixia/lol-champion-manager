@@ -109,6 +109,7 @@ lol-champion-manager/
 │   ├── 答辩准备.md                            # 答辩问答准备
 │   ├── 实验报告.md                            # 纸质实验报告正文（可打印）
 │   ├── 实验报告.docx                          # Word 版实验报告
+│   ├── 实验报告.pdf                           # PDF 预览版（封面 + 正文 5 页）
 │   └── screenshots/                          # 运行截图、架构图、Git 日志截图
 ├── docker-compose.yml
 ├── RULES.md
@@ -370,7 +371,7 @@ Git 日志截图见 `docs/screenshots/09-git-log.png`。
 - [docs/VIBE_CODING.md](docs/VIBE_CODING.md)：架构决策、调试过程和验收证据；
 - [docs/architecture.md](docs/architecture.md)：模块职责和核心流程；
 - [docs/答辩准备.md](docs/答辩准备.md)：答辩常见问题与回答要点；
-- [docs/实验报告.md](docs/实验报告.md) / [docs/实验报告.docx](docs/实验报告.docx)：纸质实验报告内容。
+- [docs/实验报告.md](docs/实验报告.md) / [docs/实验报告.docx](docs/实验报告.docx) / [docs/实验报告.pdf](docs/实验报告.pdf)：纸质实验报告内容。
 
 ## 14. 注意事项
 
