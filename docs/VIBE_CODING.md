@@ -115,6 +115,24 @@ allowBuilds:
 
 第二轮覆盖管理员 CRUD 和普通用户攻略工作流，全部通过。
 
+### 4.5 MySQL 8 表结构映射问题
+
+在真实 MySQL 8.0.46 上执行初始化 SQL 并启动后端时，Hibernate `ddl-auto=update` 试图把 `guides.content` 从 `TEXT` 改成 `tinytext`，报表结构校验失败：
+
+```text
+alter table guides modify column content tinytext not null
+Data truncation: Data too long for column 'content' at row 1
+```
+
+原因是 `Guide.content` 只用 `@Lob` 标注，Hibernate 7 在 MySQL 下默认把该字段映射为 `tinytext`，而 SQL 脚本设计为 `TEXT`，两边不一致。修复方式是显式指定：
+
+```java
+@Column(nullable = false, columnDefinition = "TEXT")
+private String content;
+```
+
+修复后重新执行 `mvn test`，并连接 MySQL 8 启动后端，日志无 `alter table` 异常；通过接口创建了一篇 810 个字符的测试攻略并完成提交、审核，验证 MySQL `TEXT` 可正常保存长文本。这体现了“H2 测试通过”和“真实 MySQL 可运行”之间仍可能存在差异，必须做真实数据库验证。
+
 ## 5. 验证证据
 
 ### 5.1 后端测试

@@ -208,10 +208,34 @@ but argument is of type 'java.lang.String' mapped to 'CLOB'
 
 ### 验证内容
 
-- 使用 MySQL 8 执行 `sql/lol_manager.sql`，确认建库、建表、外键和种子数据可导入；
-- 使用 MySQL 配置启动后端，验证登录、英雄列表、攻略列表；
-- 重新运行 `mvn test`；
+- 下载并启动 MySQL 8.0.46，执行 `sql/lol_manager.sql`，确认建库、8 张表、外键、唯一约束和种子数据可导入；
+- 核对导入结果：36 位英雄、180 个技能、2 个默认账号、6 篇示例攻略、3 条收藏；
+- 使用 MySQL 配置启动后端，验证登录、英雄列表、英雄详情、攻略列表，以及超过 255 个字符的长攻略正文写入；
+- 重新运行 `mvn test`，4 个集成测试通过；
 - 生成 Docker 配置、文档、实验报告和 Git 提交记录。
+
+### MySQL 验证中发现的映射问题
+
+后端首次连接通过 SQL 脚本导入的 MySQL 库时，Hibernate `ddl-auto=update` 尝试执行：
+
+```text
+alter table guides modify column content tinytext not null
+```
+
+但 `guides.content` 中已有长文本，MySQL 报：
+
+```text
+Data truncation: Data too long for column 'content' at row 1
+```
+
+原因是实体字段最初只写了 `@Lob`，Hibernate 7 在 MySQL 下默认映射为 `tinytext`（最大 255 字节），而 SQL 脚本中该列是 `TEXT`，两者不一致。修复为：
+
+```java
+@Column(nullable = false, columnDefinition = "TEXT")
+private String content;
+```
+
+修复后重新运行 `mvn test` 并连接 MySQL 8 启动后端，启动日志中不再出现 `alter table` 异常；通过接口创建并审核了一篇 810 字符的攻略，验证了长文本可正常写入。该问题也补充记录在 `VIBE_CODING.md` 中。
 
 ### 交付检查
 
